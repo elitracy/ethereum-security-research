@@ -67,8 +67,9 @@ def reorg_calc(max_reorg_len: int, mal_owned: float):
 
 if __name__ == "__main__":
 
-    REORG_LENGTH = 3
-    ETH_PRCT_OWNED = [.05, .1, .2, .3]
+    REORG_LENGTH = 1
+    # ETH_PRCT_OWNED = [.05, .1, .2, .3]
+    ETH_PRCT_OWNED = np.arange(.05, .35, .01)
     reorg_probabilities = []
     reorg_times = []
     # reorg_epochs = []
@@ -86,27 +87,49 @@ if __name__ == "__main__":
 # ==================== PLOTTING ====================
     x = np.arange(1, REORG_LENGTH+1)
     fig = plt.figure()
+    fig.suptitle(
+        "Probability of Length-1 Reorganization as a Function of Stake")
 
-    plt.subplot(111)
-    for i in range(len(reorg_probabilities)):
-        col = (np.random.random(), np.random.random(), np.random.random())
-        plt.plot(x, reorg_probabilities[i],
-                 c=col, marker="o", linestyle="-",
-                 label=("%.1f%% Owned" % (ETH_PRCT_OWNED[i]*100)))
+    if REORG_LENGTH == 1:
+        reorg_plot_points = []
+        for i in range(len(reorg_probabilities)):
+            reorg_plot_points.append(reorg_probabilities[i][0])
 
-    fig.legend()
-    plt.yscale('log')
-    plt.ylabel("Probability of Successful Reorg")
-    plt.locator_params(axis='x', nbins=REORG_LENGTH)
+        plt.subplot(121)
+        plt.title("Linear")
+        plt.plot(ETH_PRCT_OWNED, reorg_plot_points, "b-")
+        plt.plot(ETH_PRCT_OWNED, [.1] *
+                 len(ETH_PRCT_OWNED), "m--", label="Hourly")
+        plt.plot(ETH_PRCT_OWNED, [.003] *
+                 len(ETH_PRCT_OWNED), "g--", label="Daily")
+        plt.plot(ETH_PRCT_OWNED, [.00001] *
+                 len(ETH_PRCT_OWNED), "y--", label="Yearly")
+        plt.ylabel("Probability of Successful Reorg")
+        plt.xlabel("Percent of Ethereum Owned")
+        plt.legend()
+        plt.subplot(122)
+        plt.title("Logarithmic")
+        plt.plot(ETH_PRCT_OWNED, reorg_plot_points, "b-")
+        plt.plot(ETH_PRCT_OWNED, [.1] *
+                 len(ETH_PRCT_OWNED), "m--", label="Hourly")
+        plt.plot(ETH_PRCT_OWNED, [.003] *
+                 len(ETH_PRCT_OWNED), "g--", label="Daily")
+        plt.plot(ETH_PRCT_OWNED, [.00001] *
+                 len(ETH_PRCT_OWNED), "y--", label="Yearly")
+        plt.yscale('log')
+        plt.xlabel("Percent of Ethereum Owned")
+        plt.legend()
+    else:
+        plt.subplot(111)
+        for i in range(len(reorg_probabilities)):
+            col = (np.random.random(), np.random.random(), np.random.random())
+            plt.plot(x, reorg_probabilities[i],
+                     c=col, marker="o", linestyle="-",
+                     label=("%.1f%% Owned" % (ETH_PRCT_OWNED[i]*100)))
 
-    # plt.subplot(212)
-    # for i in range(len(reorg_times)):
-    #     col = (np.random.random(), np.random.random(), np.random.random())
-    #     plt.plot(x, reorg_times[i], c=col, marker="o", linestyle="-",
-    #              label=("%.1f%% Owned" % (ETH_PRCT_OWNED[i]*100)))
-    #
-    plt.xlabel("# of Reorgs")
-    # plt.ylabel("Probability of Successful Reorg")
-    # plt.locator_params(axis='x', nbins=REORG_LENGTH)
+        plt.locator_params(axis='x', nbins=REORG_LENGTH+1)
+        fig.legend()
+    # plt.yscale('log')
+        # plt.xlabel("# of Reorgs")
 
     plt.show()
